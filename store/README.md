@@ -28,8 +28,11 @@ Made with the App Store Screenshots skill (`.claude/skills/app-store-screenshots
    `cd store/screenshots-editor && npm install && npm run dev -- -p 3005`. The deck (copy,
    layouts, theme) lives in `app-store-screenshots.json`; edit it there or in the browser.
 3. `node store/screenshots/export.mjs` exports every deck with headless Chrome into:
-   - `screenshots/ios/iphone/1320x2868/{es,ca,en}/` — App Store, 6.9" iPhone (the required slot;
-     App Store Connect scales it for smaller iPhones). The app is iPhone-only: no iPad set.
+   - `screenshots/ios/iphone/1206x2622/{es,ca,en}/` — App Store, the "iPhone with Dynamic
+     Island (medium screen)" slot (6.1"/6.3"), the one App Store Connect asks for.
+   - `screenshots/ios/iphone/1320x2868/{es,ca,en}/` — 6.9" iPhone, for when the large slot is
+     shown. The export also writes 1125×2436 and 1284×2778: delete them. The app is
+     iPhone-only: no iPad set.
    - `screenshots/android/android/1080x1920/{es,ca,en}/` — Google Play phone screenshots.
    - `screenshots/android/feature-graphic/1024x500/{es,ca,en}/` — Google Play feature graphic.
 
