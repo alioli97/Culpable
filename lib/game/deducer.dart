@@ -16,6 +16,25 @@ enum Reason {
   victimRule,
 }
 
+/// How far the Deducer may go, simplest first. Each level of the generator
+/// allows up to one of these, so easy cases never need the subtle ones.
+enum Technique {
+  /// Direct clues, taken rows and columns, "only one person can reach this
+  /// row", the victim rule, and two-person clues once the other person is
+  /// placed.
+  basic,
+
+  /// Two-person clues reasoned over everywhere the other person could be.
+  pairs,
+
+  /// A square is out because every square open to someone else clashes
+  /// with it.
+  blocked,
+
+  /// k people sharing k rows or columns.
+  shared,
+}
+
 /// "[person] can only be in [cell]", and why.
 class Deduction {
   const Deduction({
@@ -37,9 +56,12 @@ class Deduction {
 /// on and rules squares out with simple techniques, simplest first, until
 /// someone has a single square left. No guessing, no backtracking.
 class Deducer {
-  Deducer(this.puzzle, {this.known = const {}});
+  Deducer(this.puzzle, {this.known = const {}, this.upTo = Technique.shared});
 
   final Puzzle puzzle;
+
+  /// The most advanced technique allowed.
+  final Technique upTo;
 
   /// People whose square is already settled (correctly placed by the
   /// player): person → square.
@@ -62,11 +84,12 @@ class Deducer {
       var changed = false;
       for (final technique in [
         _occupied,
-        _pairClues,
+        _placedPairClues,
         _rowColumn,
-        _blockedByOther,
         _victim,
-        _sharedLines,
+        if (upTo.index >= Technique.pairs.index) _pairClues,
+        if (upTo.index >= Technique.blocked.index) _blockedByOther,
+        if (upTo.index >= Technique.shared.index) _sharedLines,
       ]) {
         if (technique()) {
           changed = true;
@@ -82,11 +105,14 @@ class Deducer {
 
   /// Whether these techniques alone place everyone, starting from scratch.
   /// Also the number of deductions needed (a rough difficulty).
-  static (bool, int) solvesAll(Puzzle puzzle) {
+  static (bool, int) solvesAll(
+    Puzzle puzzle, {
+    Technique upTo = Technique.shared,
+  }) {
     final known = <int, int>{};
     var steps = 0;
     while (known.length < puzzle.people) {
-      final d = Deducer(puzzle, known: known).next();
+      final d = Deducer(puzzle, known: known, upTo: upTo).next();
       if (d == null) return (false, steps);
       if (puzzle.solution[d.person] != d.cell) return (false, steps);
       known[d.person] = d.cell;
@@ -164,14 +190,19 @@ class Deducer {
     return changed;
   }
 
+  /// Two-person clues where one of the two is settled: the other keeps only
+  /// the squares the clue allows next to that square.
+  bool _placedPairClues() => _pairClues(onlyPlaced: true);
+
   /// Two-person clues: keep only squares with a compatible partner square.
-  bool _pairClues() {
+  bool _pairClues({bool onlyPlaced = false}) {
     var changed = false;
     for (var i = 0; i < puzzle.clues.length; i++) {
       final clue = puzzle.clues[i];
       final o = clue.other;
       if (o == null) continue;
       final s = clue.subject;
+      if (onlyPlaced && _cand[s].length != 1 && _cand[o].length != 1) continue;
       changed |= _remove(
         s,
         (cs) => !_cand[o].any(

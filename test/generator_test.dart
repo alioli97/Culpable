@@ -1,3 +1,4 @@
+import 'package:coartada/game/deducer.dart';
 import 'package:coartada/game/generator.dart';
 import 'package:coartada/game/model.dart';
 import 'package:coartada/game/solver.dart';
@@ -31,6 +32,26 @@ void main() {
       });
     }
   }
+
+  test('easy levels need only basic reasoning', () {
+    // Apprentice and detective never need two-person clues reasoned over
+    // unplaced people, clashing squares or shared rows; inspector never
+    // needs the last two.
+    const most = {
+      Level.apprentice: Technique.basic,
+      Level.detective: Technique.basic,
+      Level.inspector: Technique.pairs,
+      Level.commissioner: Technique.blocked,
+    };
+    for (final variant in Variant.values) {
+      for (final MapEntry(key: level, value: upTo) in most.entries) {
+        for (var seed = 0; seed < 15; seed++) {
+          final p = generatePuzzle(level: level, seed: seed, variant: variant);
+          expect(Deducer.solvesAll(p, upTo: upTo).$1, isTrue);
+        }
+      }
+    }
+  });
 
   test('same seed, same case', () {
     final a = generatePuzzle(level: Level.inspector, seed: 42);

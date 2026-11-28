@@ -72,10 +72,19 @@ const _weights = {
 /// Redundant clues kept after minimising, so easy cases are gentler.
 const _spare = {
   Level.apprentice: 2,
-  Level.detective: 1,
-  Level.inspector: 0,
-  Level.commissioner: 0,
+  Level.detective: 2,
+  Level.inspector: 1,
+  Level.commissioner: 1,
   Level.legend: 0,
+};
+
+/// The most advanced reasoning each level may need (see [Technique]).
+const _techniques = {
+  Level.apprentice: Technique.basic,
+  Level.detective: Technique.basic,
+  Level.inspector: Technique.pairs,
+  Level.commissioner: Technique.blocked,
+  Level.legend: Technique.shared,
 };
 
 Puzzle? _tryGenerate(Level level, Variant variant, Random rng, int seed) {
@@ -160,7 +169,7 @@ Puzzle? _tryGenerate(Level level, Variant variant, Random rng, int seed) {
       seed: seed,
       level: level,
     );
-    return Deducer.solvesAll(draft).$1;
+    return Deducer.solvesAll(draft, upTo: _techniques[level]!).$1;
   }
 
   // 6. Add clues until the case is good.

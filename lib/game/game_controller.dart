@@ -83,7 +83,7 @@ class GameController extends ChangeNotifier {
   /// a save only stores the seed, so a new generator would rebuild a
   /// different case under the old marks. 2: deducible-only generator.
   /// 3: new clue types.
-  static const saveVersion = 3;
+  static const saveVersion = 4;
 
   /// The player's progress, enough to resume with [fromJson].
   Map<String, dynamic> toJson() => {
