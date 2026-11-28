@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "appName": "Pesquisa",
+  "appName": "Culpable",
   "themeId": "coartada-editorial",
   "fontId": "self-hosted",
   "connectedCanvas": true,
@@ -508,9 +508,9 @@
         "layout": "feature-graphic",
         "label": {},
         "headline": {
-          "es": "Ocho sospechosos, un culpable.",
-          "ca": "Vuit sospitosos, un culpable.",
-          "en": "Eight suspects, one culprit."
+          "es": "Un caso de lógica cada día.",
+          "ca": "Un cas de lògica cada dia.",
+          "en": "A logic mystery every day."
         },
         "screenshot": "",
         "typography": {

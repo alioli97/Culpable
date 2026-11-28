@@ -14,11 +14,11 @@ void main() async {
   // Android ignores this on large screens, where there is room.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final prefs = await SharedPreferences.getInstance();
-  runApp(PesquisaApp(appState: AppState(prefs)));
+  runApp(CulpableApp(appState: AppState(prefs)));
 }
 
-class PesquisaApp extends StatelessWidget {
-  const PesquisaApp({super.key, required this.appState});
+class CulpableApp extends StatelessWidget {
+  const CulpableApp({super.key, required this.appState});
 
   final AppState appState;
 
@@ -27,7 +27,7 @@ class PesquisaApp extends StatelessWidget {
     return ListenableBuilder(
       listenable: appState,
       builder: (context, _) => MaterialApp(
-        title: 'Pesquisa',
+        title: 'Culpable',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),

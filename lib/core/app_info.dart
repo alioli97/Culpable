@@ -6,10 +6,10 @@ import 'package:url_launcher/url_launcher.dart';
 const appVersion = '1.0.0';
 
 /// The public pages in `site/`, published by `.github/workflows/pages.yml`.
-const siteUrl = 'https://alioli97.github.io/Pesquisa';
+const siteUrl = 'https://alioli97.github.io/Culpable';
 
 /// Where a shared result sends people (the landing page links to the stores).
-const shareLink = 'alioli97.github.io/Pesquisa';
+const shareLink = 'alioli97.github.io/Culpable';
 final privacyUrl = Uri.parse('$siteUrl/privacy/');
 final supportUrl = Uri.parse('$siteUrl/support/');
 final contactUrl = Uri.parse('mailto:alio.studios.games@gmail.com');
