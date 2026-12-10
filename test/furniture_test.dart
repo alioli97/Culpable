@@ -42,6 +42,11 @@ void main() {
             colors.takenShade,
             Color.alphaBlend(colors.pattern, tint),
           ),
+          // Obstacles stand on hatching.
+          Color.alphaBlend(
+            colors.blockedHatch,
+            Color.alphaBlend(colors.takenShade, tint),
+          ),
         ];
         for (final floor in floors) {
           for (final ink in [colors.blockedIcon, colors.seat]) {

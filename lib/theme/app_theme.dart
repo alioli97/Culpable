@@ -147,6 +147,7 @@ class GameColors extends ThemeExtension<GameColors> {
     required this.seat,
     required this.blockedIcon,
     required this.takenShade,
+    required this.blockedHatch,
     required this.suspects,
   });
 
@@ -159,9 +160,14 @@ class GameColors extends ThemeExtension<GameColors> {
   /// Faint floor pattern ink (planks, tiles, carpet, grass, stone).
   final Color pattern;
 
-  /// Chairs: warm like rugs, because people can stand on them.
+  /// Outline of chairs and rugs (people can stand on them).
   final Color seat;
+
+  /// Outline of tables, plants and bookcases.
   final Color blockedIcon;
+
+  /// Diagonal hatching on squares nobody can stand on.
+  final Color blockedHatch;
 
   /// Overlay on cells whose row or column already has someone.
   final Color takenShade;
@@ -195,8 +201,9 @@ class GameColors extends ThemeExtension<GameColors> {
     gridLine: Color(0x331A1A1A),
     pattern: Color(0x1F1A1A1A),
     seat: Color(0xFF92400E),
-    blockedIcon: Color(0xFF4A4A4A),
+    blockedIcon: Color(0xFF3B2B20),
     takenShade: Color(0x141A1A1A),
+    blockedHatch: Color(0x2E1A1A1A),
     suspects: _suspects,
   );
 
@@ -217,6 +224,7 @@ class GameColors extends ThemeExtension<GameColors> {
     seat: Color(0xFFFBBF24),
     blockedIcon: Color(0xFFCBD5E1),
     takenShade: Color(0x1FFFFFFF),
+    blockedHatch: Color(0x33FFFFFF),
     suspects: _suspects,
   );
 

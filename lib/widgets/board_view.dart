@@ -332,7 +332,7 @@ class _Cell extends StatelessWidget {
                 child: f == Furniture.rug
                     ? FurnitureGlyph(f, size: size * 0.86)
                     : f != Furniture.none && person == null
-                    ? FurnitureGlyph(f, size: size * 0.66)
+                    ? FurnitureGlyph(f, size: size * 0.72)
                     : f == Furniture.chair
                     ? Align(
                         alignment: Alignment.bottomRight,
@@ -482,6 +482,7 @@ class _BoardPainter extends CustomPainter {
       if (shaded.contains(i)) {
         canvas.drawRect(rect(i), Paint()..color = colors.takenShade);
       }
+      if (board.furniture[i].blocks) _paintHatch(canvas, rect(i));
     }
 
     final thin = Paint()
@@ -513,6 +514,25 @@ class _BoardPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4,
     );
+  }
+
+  /// Diagonal stripes under obstacles: "nobody can stand here", whatever
+  /// the furniture's colors.
+  void _paintHatch(Canvas canvas, Rect r) {
+    final ink = Paint()
+      ..color = colors.blockedHatch
+      ..strokeWidth = r.width * 0.05;
+    canvas.save();
+    canvas.clipRect(r);
+    final step = r.width / 5;
+    for (var d = -r.width; d < r.width; d += step) {
+      canvas.drawLine(
+        Offset(r.left + d, r.bottom),
+        Offset(r.left + d + r.width, r.top),
+        ink,
+      );
+    }
+    canvas.restore();
   }
 
   /// Decorative floor per room kind: a second cue besides the tint, kept

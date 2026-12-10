@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../game/model.dart';
 import '../theme/app_theme.dart';
 
-/// Hand-drawn, flat furniture (top-down, except the bookshelf seen from the
-/// front). One style for all pieces, per UI UX Pro Max: soft fill + a 2px
-/// outline, no shadows or gradients. Obstacles use grey ink; pieces people
-/// can stand on (chairs, rugs) use the warm seat ink.
+/// Hand-drawn furniture in natural colors, seen from the front like a sign
+/// (table on its legs, chair in profile, bookcase with books, potted plant);
+/// the rug lies on the floor, so it stays seen from above. Every piece has a
+/// dark outline (`GameColors.blockedIcon`, or `seat` for chairs and rugs)
+/// that keeps 3:1 on every floor. Obstacles are told apart by the hatched
+/// square under them (board_view.dart), not by color.
 class FurnitureGlyph extends StatelessWidget {
   const FurnitureGlyph(this.furniture, {super.key, required this.size});
 
@@ -30,18 +32,41 @@ class FurniturePainter extends CustomPainter {
   FurniturePainter(this.furniture, {required this.ink});
 
   final Furniture furniture;
+
+  /// Outline color.
   final Color ink;
 
   /// Same outline width for every piece and every size.
   static const stroke = 2.0;
 
+  // Natural fills, the same in both themes (the outline gives the contrast).
+  static const wood = Color(0xFFB07A4A);
+  static const lightWood = Color(0xFFC89A6A);
+  static const seatWood = Color(0xFFE0A070);
+  static const leaf = Color(0xFF5F9E4F);
+  static const pot = Color(0xFFC0643A);
+  static const rugFill = Color(0xFFD9774A);
+  static const rugCentre = Color(0xFFF1C27A);
+  static const books = [
+    Color(0xFFC0392B),
+    Color(0xFF2E6DA4),
+    Color(0xFFE6B422),
+    Color(0xFF3B7D3B),
+    Color(0xFF6B4C9A),
+  ];
+
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.shortestSide;
     canvas.translate((size.width - s) / 2, (size.height - s) / 2);
-    Offset p(double x, double y) => Offset(x * s, y * s);
-    Rect r(double l, double t, double rr, double b) =>
-        Rect.fromLTRB(l * s, t * s, rr * s, b * s);
+    // Drawn on a 64-unit grid.
+    final u = s / 64;
+    Offset p(double x, double y) => Offset(x * u, y * u);
+    RRect box(double x, double y, double w, double h, [double r = 2]) =>
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x * u, y * u, w * u, h * u),
+          Radius.circular(r * u),
+        );
 
     final line = Paint()
       ..color = ink
@@ -49,84 +74,122 @@ class FurniturePainter extends CustomPainter {
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    final fill = Paint()..color = ink.withValues(alpha: 0.2);
+    final thin = Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke * 0.6
+      ..strokeJoin = StrokeJoin.round;
 
-    void shape(Path path) {
-      canvas.drawPath(path, fill);
+    void filled(RRect r, Color color, [Paint? outline]) {
+      canvas.drawRRect(r, Paint()..color = color);
+      canvas.drawRRect(r, outline ?? line);
+    }
+
+    void path(Path path, Color color) {
+      canvas.drawPath(path, Paint()..color = color);
       canvas.drawPath(path, line);
     }
 
+    void stroke2(double x1, double y1, double x2, double y2) =>
+        canvas.drawLine(p(x1, y1), p(x2, y2), line);
+
     switch (furniture) {
       case Furniture.table:
-        // Tabletop with its edge, plus a plate-like centre.
-        final top = RRect.fromRectAndRadius(
-          r(0.14, 0.24, 0.86, 0.76),
-          Radius.circular(s * 0.08),
-        );
-        shape(Path()..addRRect(top));
-        canvas.drawRRect(top.deflate(s * 0.08), line);
-      case Furniture.plant:
-        // Leaves around a round pot, seen from above.
-        for (var i = 0; i < 6; i++) {
-          canvas.save();
-          canvas.translate(s / 2, s / 2);
-          canvas.rotate(i * 3.14159 / 3);
-          shape(
-            Path()..addOval(
-              Rect.fromCenter(
-                center: Offset(0, -s * 0.22),
-                width: s * 0.2,
-                height: s * 0.34,
-              ),
-            ),
-          );
-          canvas.restore();
-        }
-        shape(
-          Path()
-            ..addOval(Rect.fromCircle(center: p(0.5, 0.5), radius: s * 0.13)),
-        );
+        // Back legs, front legs, a rail, then the top.
+        stroke2(18, 27, 18, 45);
+        stroke2(46, 27, 46, 45);
+        stroke2(12, 27, 12, 54);
+        stroke2(52, 27, 52, 54);
+        stroke2(12, 34, 52, 34);
+        filled(box(6, 20, 52, 7), wood);
+      case Furniture.chair:
+        // In profile: backrest, seat, two legs.
+        stroke2(21, 40, 21, 56);
+        stroke2(43, 40, 43, 56);
+        filled(box(18, 8, 7, 30), seatWood);
+        filled(box(18, 33, 28, 7), seatWood);
       case Furniture.shelf:
-        // Bookcase from the front: frame, two shelves, books.
-        final frame = r(0.2, 0.1, 0.8, 0.9);
-        shape(Path()..addRect(frame));
-        for (final y in [0.37, 0.63]) {
-          canvas.drawLine(p(0.2, y), p(0.8, y), line);
-        }
-        for (final (top, bottom) in [(0.1, 0.37), (0.37, 0.63), (0.63, 0.9)]) {
-          for (final x in [0.33, 0.45, 0.62]) {
-            canvas.drawLine(p(x, top + 0.06), p(x, bottom - 0.04), line);
+        // Bookcase with three shelves of books.
+        filled(box(10, 5, 44, 55), lightWood);
+        const rows = [
+          [
+            (15.0, 10.0, 5.0, 13.0),
+            (21.0, 12.0, 5.0, 11.0),
+            (27.0, 9.0, 5.0, 14.0),
+            (40.0, 12.0, 5.0, 11.0),
+          ],
+          [
+            (15.0, 28.0, 5.0, 13.0),
+            (21.0, 30.0, 5.0, 11.0),
+            (34.0, 27.0, 5.0, 14.0),
+            (40.0, 29.0, 5.0, 12.0),
+          ],
+          [
+            (15.0, 47.0, 5.0, 13.0),
+            (21.0, 49.0, 5.0, 11.0),
+            (27.0, 46.0, 5.0, 14.0),
+            (40.0, 51.0, 9.0, 9.0),
+          ],
+        ];
+        var k = 0;
+        for (final row in rows) {
+          for (final (x, y, w, h) in row) {
+            filled(box(x, y, w, h, 0.5), books[k++ % books.length], thin);
           }
         }
-      case Furniture.chair:
-        // Seat with a backrest, from above.
-        shape(
-          Path()..addRRect(
-            RRect.fromRectAndRadius(
-              r(0.28, 0.36, 0.72, 0.8),
-              Radius.circular(s * 0.06),
-            ),
-          ),
+        stroke2(10, 23, 54, 23);
+        stroke2(10, 41, 54, 41);
+        canvas.drawRRect(box(10, 5, 44, 55), line);
+      case Furniture.plant:
+        // Three leaves out of a terracotta pot.
+        path(
+          Path()
+            ..moveTo(32 * u, 40 * u)
+            ..cubicTo(30 * u, 30 * u, 24 * u, 22 * u, 14 * u, 18 * u)
+            ..cubicTo(16 * u, 28 * u, 22 * u, 36 * u, 32 * u, 40 * u)
+            ..close(),
+          leaf,
         );
-        shape(
-          Path()..addRRect(
-            RRect.fromRectAndRadius(
-              r(0.24, 0.2, 0.76, 0.32),
-              Radius.circular(s * 0.05),
-            ),
-          ),
+        path(
+          Path()
+            ..moveTo(32 * u, 40 * u)
+            ..cubicTo(34 * u, 30 * u, 40 * u, 22 * u, 50 * u, 18 * u)
+            ..cubicTo(48 * u, 28 * u, 42 * u, 36 * u, 32 * u, 40 * u)
+            ..close(),
+          leaf,
+        );
+        path(
+          Path()
+            ..moveTo(32 * u, 40 * u)
+            ..cubicTo(29 * u, 30 * u, 30 * u, 18 * u, 32 * u, 8 * u)
+            ..cubicTo(34 * u, 18 * u, 35 * u, 30 * u, 32 * u, 40 * u)
+            ..close(),
+          leaf,
+        );
+        path(
+          Path()
+            ..moveTo(21 * u, 40 * u)
+            ..lineTo(43 * u, 40 * u)
+            ..lineTo(40 * u, 58 * u)
+            ..lineTo(24 * u, 58 * u)
+            ..close(),
+          pot,
         );
       case Furniture.rug:
-        // Rug with an inner border and fringes on both ends.
-        final rug = RRect.fromRectAndRadius(
-          r(0.16, 0.12, 0.84, 0.88),
-          Radius.circular(s * 0.05),
+        // Lies on the floor: from above, with a diamond and fringes.
+        filled(box(10, 8, 44, 48, 3), rugFill);
+        path(
+          Path()
+            ..moveTo(32 * u, 18 * u)
+            ..lineTo(44 * u, 32 * u)
+            ..lineTo(32 * u, 46 * u)
+            ..lineTo(20 * u, 32 * u)
+            ..close(),
+          rugCentre,
         );
-        shape(Path()..addRRect(rug));
-        canvas.drawRRect(rug.deflate(s * 0.1), line);
-        for (final x in [0.3, 0.43, 0.57, 0.7]) {
-          canvas.drawLine(p(x, 0.04), p(x, 0.12), line);
-          canvas.drawLine(p(x, 0.88), p(x, 0.96), line);
+        for (final x in [19.0, 27.0, 37.0, 45.0]) {
+          stroke2(x, 3, x, 8);
+          stroke2(x, 56, x, 61);
         }
       case Furniture.none:
         break;
